@@ -1,0 +1,29 @@
+# textdomain: pelican_bike
+Pelican Bicycle=鵜鶘自行車
+Place it on the ground, then right-click to ride.=放在地面上，右鍵即可騎上去。
+W/S pedal, A/D steer, Space rings the bell and hops, Shift gets off.=W/S 踩踏板前進/煞車，A/D 轉向，空白鍵按鈴並跳一下，Shift 下車。
+[W/S] pedal  [A/D] steer  [Space] bell + hop  [Shift] get off=[W/S] 踩踏板/煞車  [A/D] 轉向  [空白鍵] 按鈴+跳躍  [Shift] 下車
+Speed: @v km/h=時速：@v km/h
+Joystick up/down: pedal / brake, left/right: steer=搖桿 上/下：踩踏板/煞車  左/右：轉向
+Jump button: bell + hop    Sneak button: get off=跳躍鍵：按鈴+跳躍    潛行鍵：下車
+pedalling=踩踏中
+braking=煞車中
+reversing=倒車中
+coasting=滑行中
+Pelican Bicycle  ·  @v km/h  ·  @s=鵜鶘自行車  ·  @v km/h  ·  @s
+Tap = on/off  ·  tap a turn button again to keep turning=點一下開 / 再點關  ·  轉向鍵連點可以持續轉
+pedalling...=踩踏中…
+Pedal ▶=前進 ▶
+■ Braking / reversing=■ 煞車 / 倒車中
+■ Brake / reverse=■ 煞車 / 倒車
+◀ turning...=◀ 左轉中…
+◀ Turn left=◀ 左轉
+turning... ▶=右轉中… ▶
+Turn right ▶=右轉 ▶
+Bell + hop=按鈴 + 跳躍
+Get off=下車
+✕ Hide=✕ 隱藏
+Show or hide the touch button pad of the Pelican Bicycle you are riding=顯示或隱藏所騎鵜鶘自行車的大按鈕觸控面板
+Ride the Pelican Bicycle first, then use /pelican_pad to show or hide its touch buttons.=請先騎上鵜鶘自行車，再用 /pelican_pad 顯示或隱藏觸控按鈕。
+Touch buttons: shown=觸控按鈕：已顯示
+Touch buttons: hidden=觸控按鈕：已隱藏

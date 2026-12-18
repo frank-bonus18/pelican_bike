@@ -1,0 +1,4 @@
+# keep release archives free of VCS / editor clutter (ContentDB git releases honour this)
+.gitignore export-ignore
+.gitattributes export-ignore
+tools/tests export-ignore

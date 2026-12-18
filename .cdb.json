@@ -1,0 +1,20 @@
+{
+  "$schema": "https://content.luanti.org/api/cdb_schema/",
+  "type": "MOD",
+  "title": "Pelican Bicycle",
+  "short_description": "A rideable pelican that really pedals a bicycle — bell, hop, passenger cushion and a phone touch pad",
+  "dev_state": "ACTIVELY_DEVELOPED",
+  "ai_disclosure": "GENERATED",
+  "tags": [
+    "transport",
+    "mobs",
+    "mtg",
+    "singleplayer",
+    "multiplayer",
+    "hud"
+  ],
+  "licenses": [
+    "MIT"
+  ],
+  "long_description": "A white pelican that actually pedals a vintage teal bicycle. Not a static prop: legs follow the crank with real two-bone IK, the wheels spin, the rider sits where the pelican's eyes are, and the bell makes the pelican open its beak and flap its wings.\n\n## Features\n\n- **Rideable** — place it on the ground and right-click to hop on; the first-person camera sits at the pelican's eyes (you can see your own beak and the fish in the basket). Press `F7` for third person to watch the whole bird pedal.\n- **Real pedalling animation** — a single 52-frame B3D timeline split into idle, ride and ring segments. One ride loop is one crank turn = two wheel turns, and the playback speed follows your real speed (`fps = speed × 3.75`). Reversing plays it backwards.\n- **Controls** — `W/S` pedal and brake/reverse, `A/D` steer, `Space` rings the bell and hops, `Shift` gets off. A HUD shows your speed in km/h.\n- **Passenger seat** — the brown cushion on the rear rack is usable: while someone is driving, a second player can right-click to ride along.\n- **Touch control pad for phones** — on touch devices the mod opens a transparent panel with big buttons (Pedal, Brake/reverse, Turn left, Turn right, Bell + hop, Get off, Hide) so you can drive without a keyboard. Toggle it any time with `/pelican_pad`.\n- **Small details** — dust puffs behind the rear wheel at speed, an indignant honk when punched (it is immortal), synthesized bell and honk sounds, works at any time of day.\n- **No hard dependencies** — runs on Minetest Game and Development Test alike. On Minetest Game it adds a recipe (1 white wool + 5 steel ingots); elsewhere the item is still available in creative.\n\n## How to use it\n\n1. Install and enable the mod.\n2. Survival (Minetest Game): craft with white wool on top, three steel ingots in the middle row and two steel ingots in the bottom corners. Creative: search for \"Pelican Bicycle\".\n3. Right-click the ground to place it, then right-click the pelican to ride.\n4. `W` to pedal, `A/D` to steer, `Space` for bell + hop, `Shift` to get off.\n\n## Settings\n\n- `pelican_bike_max_speed` (default 6.5 m/s)\n- `pelican_bike_particles` (default on)\n- `pelican_bike_touch_pad` (default on — auto-open the touch buttons on touch devices)\n\n## Compatibility\n\nRequires Luanti / Minetest 5.4.0 or newer. Uses the classic B3D animated mesh format, so it renders on old and new clients alike. Built-in translations: English, Simplified Chinese, Traditional Chinese.\n\n## Notes\n\n- The camera does not rotate with the bike when steering — that is an engine limitation shared with the built-in boats; move the mouse or drag the screen to look around.\n- All code, the model, textures and sounds are original to this package and released under MIT.\n"
+}

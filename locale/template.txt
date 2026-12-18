@@ -1,0 +1,29 @@
+# textdomain: pelican_bike
+Pelican Bicycle=
+Place it on the ground, then right-click to ride.=
+W/S pedal, A/D steer, Space rings the bell and hops, Shift gets off.=
+[W/S] pedal  [A/D] steer  [Space] bell + hop  [Shift] get off=
+Speed: @v km/h=
+Joystick up/down: pedal / brake, left/right: steer=
+Jump button: bell + hop    Sneak button: get off=
+pedalling=pedalling
+braking=braking
+reversing=reversing
+coasting=coasting
+Pelican Bicycle  ·  @v km/h  ·  @s=Pelican Bicycle  ·  @v km/h  ·  @s
+Tap = on/off  ·  tap a turn button again to keep turning=Tap = on/off  ·  tap a turn button again to keep turning
+pedalling...=pedalling...
+Pedal ▶=Pedal ▶
+■ Braking / reversing=■ Braking / reversing
+■ Brake / reverse=■ Brake / reverse
+◀ turning...=◀ turning...
+◀ Turn left=◀ Turn left
+turning... ▶=turning... ▶
+Turn right ▶=Turn right ▶
+Bell + hop=Bell + hop
+Get off=Get off
+✕ Hide=✕ Hide
+Show or hide the touch button pad of the Pelican Bicycle you are riding=Show or hide the touch button pad of the Pelican Bicycle you are riding
+Ride the Pelican Bicycle first, then use /pelican_pad to show or hide its touch buttons.=Ride the Pelican Bicycle first, then use /pelican_pad to show or hide its touch buttons.
+Touch buttons: shown=Touch buttons: shown
+Touch buttons: hidden=Touch buttons: hidden
