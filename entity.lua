@@ -587,6 +587,16 @@ function bike.on_punch(self, puncher)
 	end
 end
 
+-- Re-send the current animation parameters to clients (used by the debug API).
+function bike:resend_anim()
+	local mode = self.anim_mode or "idle"
+	if mode == "ride" then
+		self:set_anim("ride", self.anim_fps or 8)
+	else
+		self:set_anim(mode)
+	end
+end
+
 function bike:set_anim(mode, fps)
 	local obj = self.object
 	if mode == "ring" then

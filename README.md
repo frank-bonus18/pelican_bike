@@ -165,3 +165,16 @@ pelican_bike/
 ## 许可
 
 - 代码与生成的资源（模型、贴图、音效）均为本项目原创，以 **MIT License** 发布，可自由用于整合包、服务器与二次创作。
+
+## 诊断 API / 调试命令（v1.4.1+）
+
+在游戏里实机排查问题用（例如想确认动画有没有下发给客户端）：
+
+- 聊天框输入 `/pelican_debug`：在聊天栏打印你正骑着的（或附近 12 格内最近的）鹈鹕车状态——模组版本、`models/pelican_bike.b3d` 实际字节数（应为 `1040676`，用于确认模型文件确实被完整覆盖）、当前 `anim_mode / anim_fps`、服务端已下发的 `get_animation()`（帧范围、fps、是否循环）、时速/朝向/驾驶者/面板是否打开、以及展示动画的计时器。
+- `/pelican_debug resend`：同上，并强制把当前动画重新下发一次（相当于让客户端重播当前动作；如果重发后能看到动起来，说明之前是客户端漏收/旧缓存）。
+- 其它模组可用的只读全局 API `pelican_bike`（也挂在 `minetest.pelican_bike`）：
+  - `pelican_bike.version` / `pelican_bike.entity`
+  - `pelican_bike.get_bikes()` → 已加载的所有鹈鹕车实体表
+  - `pelican_bike.get_driver_bike(player_name)` → 某玩家正在骑的车或 `nil`
+  - `pelican_bike.describe(bike)` → 含动画/速度/计时器等字段的状态表
+  - `pelican_bike.resend_animation(bike)` → 重新下发当前动画到客户端
