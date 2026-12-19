@@ -37,7 +37,7 @@ end
 local IDLE_RANGE = { x = 0, y = 32 }
 local RIDE_RANGE = { x = 32, y = 80 }
 local RING_RANGE = { x = 80, y = 98 }
-local IDLE_FPS = 8
+local IDLE_FPS = 10
 local RING_FPS = 36
 local RING_TIME = (RING_RANGE.y - RING_RANGE.x) / RING_FPS -- 0.5 s
 
@@ -51,7 +51,7 @@ local REVERSE_SPEED = 1.5
 local ACCEL = 5.4
 local BRAKE = 8.0
 local COAST = 1.1
-local TURN_RATE = 2.05
+local TURN_RATE = 2.8
 local HOP_VELOCITY = 5.0
 local HOP_COOLDOWN = 0.65
 -- Lua entities do NOT get gravity from the engine unless a downward
@@ -65,8 +65,8 @@ local PARTICLES = minetest.settings:get_bool("pelican_bike_particles", true)
 -- clickable buttons; its input is merged into the normal driving controls.
 local PAD_FORMNAME = "pelican_bike:pad"
 local TOUCH_PAD = minetest.settings:get_bool("pelican_bike_touch_pad", false)
-local STEER_TAP = 0.6        -- seconds the bike keeps steering after one tap on a turn button
-local STEER_TAP_MAX = 1.8    -- limit for tapping a turn button again and again
+local STEER_LATCH = 30.0     -- safety cutoff: a tapped turn button keeps steering this long
+local SHOWCASE_EVERY = 6.5   -- standing/parked pelican shows the wing-flap pose this often
 local pad_bikes = {}         -- driver name -> live luaentity driving a bike
 
 -- ------------------------------------------------------------- helpers ----
@@ -227,6 +227,7 @@ function bike:on_activate(staticdata, dtime_s)
 	self.clock = 0
 	self.jump_cooldown = 0
 	self.ring_until = 0
+	self.ring_queue = 0
 	self.anim_mode = nil
 	self.anim_fps = nil
 	self.puff_timer = 0
@@ -243,6 +244,7 @@ function bike:on_activate(staticdata, dtime_s)
 	self.object:set_animation(IDLE_RANGE, IDLE_FPS, 0, true)
 	self.anim_mode = "idle"
 	self.anim_fps = IDLE_FPS
+	self.next_show = self.clock + 3.5
 end
 
 function bike:get_staticdata()
@@ -282,7 +284,7 @@ function bike:pad_formspec()
 	local right_on = pad.steer == -1 and now < pad.steer_until
 	local L = {
 		title = T("Pelican Bicycle  ·  @1 km/h  ·  @2", kmh, state),
-		help = S("Tap toggles on/off  ·  tap a turn button again to keep turning"),
+		help = S("Tap toggles on/off  ·  steering stays on until you tap the same button again"),
 		accel = pad.throttle == 1 and S("Pedalling…") or S("Pedal ▶"),
 		brake = "■ " .. (pad.throttle == -1 and S("Braking") or S("Brake")),
 		left = "◀ " .. (left_on and S("Turning") or S("Left")),
@@ -402,12 +404,13 @@ function bike:pad_receive(player, fields)
 		pad.throttle = (pad.throttle == -1) and 0 or -1
 	elseif fields.pb_left or fields.pb_right then
 		local dir = fields.pb_left and 1 or -1
-		local base = now
 		if pad.steer == dir and now < (pad.steer_until or 0) then
-			base = pad.steer_until      -- tapping again keeps extending the turn
+			pad.steer = 0               -- tap the lit button again: stop turning
+			pad.steer_until = 0
+		else
+			pad.steer = dir             -- latch: keep turning until tapped again
+			pad.steer_until = now + STEER_LATCH
 		end
-		pad.steer = dir
-		pad.steer_until = math.min(base + STEER_TAP, now + STEER_TAP_MAX)
 	elseif fields.pb_bell then
 		pad.want_jump = true
 	end
@@ -526,6 +529,8 @@ end
 
 function bike:ring_bell()
 	self.ring_until = self.clock + RING_TIME
+	self.ring_queue = 0
+	self.next_show = self.clock + SHOWCASE_EVERY
 	minetest.sound_play("pelican_bike_bell", { object = self.object, gain = 0.8, max_distance = 26 })
 end
 
@@ -751,9 +756,12 @@ function bike.on_step(self, dtime, moveresult)
 		end
 		-- Chain the speed of the ride animation to the real wheel speed.
 		-- (every frame of the ride loop is one 27 degree wheel step * 2 revs)
-		if steer ~= 0 and math.abs(speed) > 0.2 then
-			local rate = TURN_RATE * math.min(1.0, math.abs(speed) / 1.6)
-			rate = rate * (1.0 - 0.18 * math.min(1.0, math.abs(speed) / MAX_SPEED))
+		-- Steering responds immediately (even at walking pace) and only eases
+		-- off slightly at top speed so it never feels soggy.
+		if steer ~= 0 then
+			local sp = math.abs(speed)
+			local rate = TURN_RATE * (0.55 + 0.45 * math.min(1.0, sp / 2.0))
+			rate = rate * (1.0 - 0.15 * math.min(1.0, sp / MAX_SPEED))
 			if speed < 0 then
 				steer = -steer
 			end
@@ -792,6 +800,21 @@ function bike.on_step(self, dtime, moveresult)
 	end
 
 	-- ---------------------------------------------------------- animation --
+	-- Standing showcase: every few seconds a parked (or stationary) pelican
+	-- strikes the bell pose -- both wings spread, beak open -- so the pose
+	-- from the preview sheet is visible in-game without driving.
+	-- A queued repeat makes the showcase flap twice (about one second).
+	if self.clock >= (self.ring_until or 0) and (self.ring_queue or 0) > 0 then
+		self.ring_queue = self.ring_queue - 1
+		self.ring_until = self.clock + RING_TIME
+	end
+	if self.clock >= (self.next_show or 0) then
+		self.next_show = self.clock + SHOWCASE_EVERY
+		if math.abs(speed) <= 0.05 and self.clock >= (self.ring_until or 0) then
+			self.ring_until = self.clock + RING_TIME
+			self.ring_queue = 1
+		end
+	end
 	local mode
 	if self.clock < (self.ring_until or 0) then
 		mode = "ring"

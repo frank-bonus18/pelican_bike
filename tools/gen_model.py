@@ -863,14 +863,14 @@ def pose_at(frame):
         w = 2 * math.pi * t
         p = dict(neutral)
         breath = 0.5 - 0.5 * math.cos(w)          # 0 at t=0,1
-        p["body_dy"] = -0.10 * breath
-        p["body_pitch"] = 1.2 * math.sin(w)
-        p["body_roll"] = 1.4 * math.sin(w)
-        p["head_yaw"] = 13.0 * math.sin(w) + 4.0 * math.sin(2 * w)
-        p["head_pitch"] = 3.5 * math.sin(2 * w)
-        p["pouch"] = 5.0 * breath + 1.5 * math.sin(3 * w) * breath
-        p["wing_roll_r"] = WING_FOLD_R - 3.0 * breath
-        p["wing_roll_l"] = WING_FOLD_L + 3.0 * breath
+        p["body_dy"] = -0.28 * breath
+        p["body_pitch"] = 2.4 * math.sin(w)
+        p["body_roll"] = 2.6 * math.sin(w)
+        p["head_yaw"] = 24.0 * math.sin(w) + 7.0 * math.sin(2 * w)
+        p["head_pitch"] = 6.0 * math.sin(2 * w)
+        p["pouch"] = 9.0 * breath + 3.0 * math.sin(3 * w) * breath
+        p["wing_roll_r"] = WING_FOLD_R - 7.0 * breath - 2.0 * math.sin(2 * w) * breath
+        p["wing_roll_l"] = WING_FOLD_L + 7.0 * breath + 2.0 * math.sin(2 * w) * breath
         apply(p)
 
     elif F_RIDE[0] <= frame < F_RIDE[1]:
