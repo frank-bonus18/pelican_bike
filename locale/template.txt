@@ -28,3 +28,5 @@ Touch buttons: shown=Touch buttons: shown
 Touch buttons: hidden=Touch buttons: hidden
 Print the animation/driving state of the Pelican Bicycle you ride (or the nearest one); 'resend' restarts the client animation=Print the animation/driving state of the Pelican Bicycle you ride (or the nearest one); 'resend' restarts the client animation
 No Pelican Bicycle nearby. Place one or ride it first.=No Pelican Bicycle nearby. Place one or ride it first.
+Pad open blocks touch look/joystick  ·  tap ✕ Hide, then use the left joystick to steer and drag the screen to look=Pad open blocks touch look/joystick  ·  tap ✕ Hide, then use the left joystick to steer and drag the screen to look
+Joystick up/down: pedal / brake, left/right: steer; drag screen to look=Joystick up/down: pedal / brake, left/right: steer; drag screen to look

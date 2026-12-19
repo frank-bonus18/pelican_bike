@@ -9,7 +9,7 @@ local MODNAME = minetest.get_current_modname()
 local MODPATH = minetest.get_modpath(MODNAME)
 local S = minetest.get_translator(MODNAME)
 
-local VERSION = "1.4.2"
+local VERSION = "1.4.3"
 local EXPECTED_B3D_BYTES = 1040676
 local ENTITY = MODNAME .. ":pelican_bike"
 

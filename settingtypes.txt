@@ -1,4 +1,4 @@
 # 鹈鹕自行车（pelican_bike）设置；修改后立即生效，部分选项需重新骑乘。
 pelican_bike_max_speed (鹈鹕自行车：最高时速，单位米/秒，默认 6.5，范围 2–12) float 6.5 2.0 12.0
 pelican_bike_particles (鹈鹕自行车：高速骑行时后轮扬起尘土粒子) bool true
-pelican_bike_touch_pad (鹈鹕自行车：触屏设备上车时自动弹出大按钮触控面板；骑乘中也可用 /pelican_pad 开关) bool false
+pelican_bike_touch_pad (鹈鹕自行车：触屏设备上车时自动弹出大按钮触控面板（实验性；面板打开时会挡住触屏视角与摇杆，推荐用原生摇杆转向、拖动屏幕看视角，骑乘中可用 /pelican_pad 开关面板）) bool false

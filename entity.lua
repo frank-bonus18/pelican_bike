@@ -65,7 +65,8 @@ local PARTICLES = minetest.settings:get_bool("pelican_bike_particles", true)
 -- clickable buttons; its input is merged into the normal driving controls.
 local PAD_FORMNAME = "pelican_bike:pad"
 local TOUCH_PAD = minetest.settings:get_bool("pelican_bike_touch_pad", false)
-local STEER_LATCH = 30.0     -- safety cutoff: a tapped turn button keeps steering this long
+local STEER_TAP = 1.2        -- seconds one tap on a turn button keeps steering
+local STEER_TAP_MAX = 3.0    -- repeated taps extend the turn up to this cap
 local SHOWCASE_EVERY = 6.5   -- standing/parked pelican shows the wing-flap pose this often
 local pad_bikes = {}         -- driver name -> live luaentity driving a bike
 
@@ -119,7 +120,7 @@ local function update_hud(player, speed)
 			alignment = { x = 0, y = 0 },
 			number = 0xEAF2F6, size = { x = 1, y = 1 },
 			text = touch
-				and S("Joystick up/down: pedal / brake, left/right: steer")
+				and S("Joystick up/down: pedal / brake, left/right: steer; drag screen to look")
 				or S("[W/S] pedal  [A/D] steer  [Space] bell + hop  [Shift] get off"),
 		})
 		if touch then
@@ -284,7 +285,7 @@ function bike:pad_formspec()
 	local right_on = pad.steer == -1 and now < pad.steer_until
 	local L = {
 		title = T("Pelican Bicycle  ·  @1 km/h  ·  @2", kmh, state),
-		help = S("Tap toggles on/off  ·  steering stays on until you tap the same button again"),
+		help = S("Pad open blocks touch look/joystick  ·  tap ✕ Hide, then use the left joystick to steer and drag the screen to look"),
 		accel = pad.throttle == 1 and S("Pedalling…") or S("Pedal ▶"),
 		brake = "■ " .. (pad.throttle == -1 and S("Braking") or S("Brake")),
 		left = "◀ " .. (left_on and S("Turning") or S("Left")),
@@ -404,13 +405,14 @@ function bike:pad_receive(player, fields)
 		pad.throttle = (pad.throttle == -1) and 0 or -1
 	elseif fields.pb_left or fields.pb_right then
 		local dir = fields.pb_left and 1 or -1
+		-- Forms accept click events only (no press-and-hold), so a tap starts a
+		-- short turn; tapping the same button again extends it up to the cap.
+		local base = now
 		if pad.steer == dir and now < (pad.steer_until or 0) then
-			pad.steer = 0               -- tap the lit button again: stop turning
-			pad.steer_until = 0
-		else
-			pad.steer = dir             -- latch: keep turning until tapped again
-			pad.steer_until = now + STEER_LATCH
+			base = pad.steer_until
 		end
+		pad.steer = dir
+		pad.steer_until = math.min(base + STEER_TAP, now + STEER_TAP_MAX)
 	elseif fields.pb_bell then
 		pad.want_jump = true
 	end

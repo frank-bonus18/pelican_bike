@@ -28,3 +28,5 @@ Touch buttons: shown=觸控按鈕：已顯示
 Touch buttons: hidden=觸控按鈕：已隱藏
 Print the animation/driving state of the Pelican Bicycle you ride (or the nearest one); 'resend' restarts the client animation=列印所騎鵜鶘自行車（或附近最近一輛）的動畫/行駛狀態；參數 resend 可強制重發客戶端動畫
 No Pelican Bicycle nearby. Place one or ride it first.=附近沒有鵜鶘自行車，請先放置一輛或騎上它。
+Pad open blocks touch look/joystick  ·  tap ✕ Hide, then use the left joystick to steer and drag the screen to look=面板開啟時會擋住觸控視角和搖桿  ·  點 ✕隱藏 後用左側搖桿轉向、拖動螢幕轉視角
+Joystick up/down: pedal / brake, left/right: steer; drag screen to look=搖桿 上/下：蹬車/煞車  左/右：轉向；拖動螢幕可轉動視角

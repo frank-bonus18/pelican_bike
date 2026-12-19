@@ -28,3 +28,5 @@ Touch buttons: shown=触控按钮：已显示
 Touch buttons: hidden=触控按钮：已隐藏
 Print the animation/driving state of the Pelican Bicycle you ride (or the nearest one); 'resend' restarts the client animation=打印所骑鹈鹕自行车（或附近最近一辆）的动画/行驶状态；参数 resend 可强制重发客户端动画
 No Pelican Bicycle nearby. Place one or ride it first.=附近没有鹈鹕自行车，请先放置一辆或骑上它。
+Pad open blocks touch look/joystick  ·  tap ✕ Hide, then use the left joystick to steer and drag the screen to look=面板打开时会挡住触屏视角和摇杆  ·  点 ✕隐藏 后用左侧摇杆转向、拖动屏幕转视角
+Joystick up/down: pedal / brake, left/right: steer; drag screen to look=摇杆 上/下：蹬车/刹车  左/右：转向；拖动屏幕可转动视角
