@@ -88,14 +88,14 @@ local function update_hud(player, speed)
 			hud_elem_type = "text", type = "text",
 			position = { x = 0.5, y = base_y }, offset = { x = 0, y = 0 },
 			alignment = { x = 0, y = 0 },
-			number = 0xFFE7A0, size = { x = 1 }, style = 1,
+			number = 0xFFE7A0, size = { x = 1, y = 1 }, style = 1,
 			text = "",
 		})
 		h.hint = player:hud_add({
 			hud_elem_type = "text", type = "text",
 			position = { x = 0.5, y = base_y }, offset = { x = 0, y = 26 },
 			alignment = { x = 0, y = 0 },
-			number = 0xEAF2F6, size = { x = 1 },
+			number = 0xEAF2F6, size = { x = 1, y = 1 },
 			text = touch
 				and S("Joystick up/down: pedal / brake, left/right: steer")
 				or S("[W/S] pedal  [A/D] steer  [Space] bell + hop  [Shift] get off"),
@@ -105,7 +105,7 @@ local function update_hud(player, speed)
 				hud_elem_type = "text", type = "text",
 				position = { x = 0.5, y = base_y }, offset = { x = 0, y = 50 },
 				alignment = { x = 0, y = 0 },
-				number = 0xEAF2F6, size = { x = 1 },
+				number = 0xEAF2F6, size = { x = 1, y = 1 },
 				text = S("Jump button: bell + hop    Sneak button: get off"),
 			})
 		end
