@@ -48,12 +48,15 @@ local RIDE_FPS_PER_MS = (RIDE_RANGE.y - RIDE_RANGE.x) / RIDE_DISTANCE -- fps per
 
 local MAX_SPEED = tonumber(minetest.settings:get("pelican_bike_max_speed")) or 6.5
 local REVERSE_SPEED = 1.5
-local ACCEL = 4.6
-local BRAKE = 7.0
+local ACCEL = 5.4
+local BRAKE = 8.0
 local COAST = 1.1
 local TURN_RATE = 2.05
 local HOP_VELOCITY = 5.0
 local HOP_COOLDOWN = 0.65
+-- Lua entities do NOT get gravity from the engine unless a downward
+-- acceleration is set, which is why the bike used to hover in mid-air.
+local GRAVITY = tonumber(minetest.settings:get("movement_gravity")) or 9.81
 local MOUNT_GRACE = 0.35    -- seconds after mounting before [Shift] can dismount
 local PARTICLES = minetest.settings:get_bool("pelican_bike_particles", true)
 
@@ -233,6 +236,10 @@ function bike:on_activate(staticdata, dtime_s)
 		self.speed = tonumber(staticdata) or 0
 	end
 	self.object:set_armor_groups({ immortal = 1 })
+	if self.object.set_acceleration then
+		self.object:set_acceleration({ x = 0, y = -GRAVITY, z = 0 })
+	end
+	self.air_vy = 0
 	self.object:set_animation(IDLE_RANGE, IDLE_FPS, 0, true)
 	self.anim_mode = "idle"
 	self.anim_fps = IDLE_FPS
@@ -635,6 +642,29 @@ function bike.on_step(self, dtime, moveresult)
 		touching = node_blocked({ x = pos.x, y = pos.y - 0.12, z = pos.z })
 	end
 	local in_liquid = is_liquid(pos)
+	-- Landing from a fall / hop: kick up a ring of dust.
+	if touching and (self.air_vy or 0) < -4.0 and not in_liquid then
+		local n = math.min(8, math.floor(math.abs(self.air_vy) * 0.8))
+		for i = 1, n do
+			local ang = (i / n) * math.pi * 2 + (self.clock or 0)
+			minetest.add_particle({
+				pos = { x = pos.x + math.cos(ang) * 0.35, y = pos.y + 0.08, z = pos.z + math.sin(ang) * 0.35 },
+				velocity = { x = math.cos(ang) * 1.1, y = 0.6, z = math.sin(ang) * 1.1 },
+				acceleration = { x = 0, y = -2.0, z = 0 },
+				expirationtime = 0.5,
+				size = 0.5,
+				collisiondetection = false,
+				vertical = false,
+				texture = "pelican_bike_dust.png",
+				glow = 0,
+			})
+		end
+	end
+	if not touching then
+		self.air_vy = vel.y
+	else
+		self.air_vy = 0
+	end
 
 	-- Read controls
 	local ctrl = { up = false, down = false, left = false, right = false, jump = false, sneak = false }
