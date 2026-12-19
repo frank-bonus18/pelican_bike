@@ -48,10 +48,12 @@ HIP_Y, HIP_Z, HIP_X = 9.2, -1.4, 1.05
 ANKLE_LIFT = 0.35
 
 # animation frames
-F_IDLE = (0, 24)
-F_RIDE = (24, 40)
-F_RING = (40, 52)
-F_TOTAL = 52
+# More keyframes per cycle than before (ride: 16 -> 48) so the pedalling and
+# wheel motion stays smooth at every speed instead of stepping between poses.
+F_IDLE = (0, 32)
+F_RIDE = (32, 80)
+F_RING = (80, 98)
+F_TOTAL = 98
 
 
 def v3(x, y, z):

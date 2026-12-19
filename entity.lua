@@ -6,9 +6,9 @@
   Test) without depending on any third-party mod.
 
   Animation timeline baked into models/pelican_bike.b3d (single B3D track):
-      [ 0..24] idle   frames  0..24   loop, neutral at both ends
-      [24..40] ride   frames 24..40   loop, 1 crank rev + 2 wheel revs
-      [40..52] ring   frames 40..52   one-shot "ding ding" hop, neutral at both ends
+      [ 0..32] idle   frames  0..32   loop, neutral at both ends
+      [32..80] ride   frames 32..80   loop, 1 crank rev + 2 wheel revs (48 keys)
+      [80..98] ring   frames 80..98   one-shot "ding ding" hop, neutral at both ends
 ]]
 
 local S = minetest.get_translator("pelican_bike")
@@ -34,11 +34,11 @@ end
 
 -- ------------------------------------------------------------ tunables ----
 
-local IDLE_RANGE = { x = 0, y = 24 }
-local RIDE_RANGE = { x = 24, y = 40 }
-local RING_RANGE = { x = 40, y = 52 }
+local IDLE_RANGE = { x = 0, y = 32 }
+local RIDE_RANGE = { x = 32, y = 80 }
+local RING_RANGE = { x = 80, y = 98 }
 local IDLE_FPS = 8
-local RING_FPS = 24
+local RING_FPS = 36
 local RING_TIME = (RING_RANGE.y - RING_RANGE.x) / RING_FPS -- 0.5 s
 
 -- One ride loop = 1 crank revolution = 2 wheel revolutions.
@@ -295,10 +295,14 @@ function bike:pad_formspec()
 	-- Transparent background: only the buttons are drawn, the 3D view stays
 	-- clear.  Everything hugs the edges/corners so the middle of the screen is
 	-- never covered.
+	-- no_prepend[] is essential: minetest_game's default mod installs a global
+	-- formspec_prepend (bgcolor[#080808BB;true] + background9[gui_formbg.png])
+	-- that otherwise paints an opaque dark panel behind every formspec.
 	return table.concat({
 		"formspec_version[3]",
 		"size[16,9]",
-		"bgcolor[#00000000;false]",
+		"no_prepend[]",
+		"bgcolor[;neither]",
 		"label[8,0.45;" .. e(L.title) .. "]",
 		"label[8,0.95;" .. e(L.help) .. "]",
 		-- steering cluster: bottom-left corner (thumb)
@@ -458,12 +462,15 @@ function bike:seat(player, role)
 	-- ~17 dm tall).  The player model itself is hidden; only its camera matters.
 	if role == "driver" then
 		self.driver = name
-		-- Camera ends up at eye level just above the pelican's head
-		-- (y = 0.1*attach.y + eye_height 1.625 + eye_offset.y = 1.785 node),
-		-- 0.1 node ahead of the bike origin.  The horizontal eye offset is 0 so
-		-- looking around never swings the camera into the mesh.
-		player:set_attach(self.object, "", { x = 0, y = 0, z = 1 }, { x = 0, y = 0, z = 0 }, false)
-		player:set_eye_offset({ x = 0, y = 0.16, z = 0 }, { x = 0, y = 0.45, z = 0.0 }, zero_eye())
+		-- Both set_attach offsets and set_eye_offset values are in 0.1-node
+		-- units (same convention as minetest_game's carts: attach y=-4.5,
+		-- eye offset y=-4).  Camera height = attach.y/10 + eye_height(1.625)
+		-- + eye_offset.y/10 = 0 + 1.625 + 0.26 = 1.885 node, i.e. just above the
+		-- pelican's head (head top ~1.67) and 0.25 node ahead of the bike origin
+		-- (in front of the beak base).  Horizontal eye offset stays 0 so looking
+		-- around never swings the camera into the mesh.
+		player:set_attach(self.object, "", { x = 0, y = 0, z = 2.5 }, { x = 0, y = 0, z = 0 }, false)
+		player:set_eye_offset({ x = 0, y = 2.6, z = 0 }, { x = 0, y = 4.5, z = 0.0 }, zero_eye())
 		self.speed = self.speed or 0
 		self:pad_reset(name)
 		pad_bikes[name] = self
@@ -471,7 +478,7 @@ function bike:seat(player, role)
 		self.passengers[name] = true
 		-- Behind the pelican, just clear of the tail feathers.
 		player:set_attach(self.object, "", { x = 0, y = 0, z = -9 }, { x = 0, y = 0, z = 0 }, false)
-		player:set_eye_offset({ x = 0, y = -0.05, z = 0 }, { x = 0, y = 0.45, z = 0.0 }, zero_eye())
+		player:set_eye_offset({ x = 0, y = -0.5, z = 0 }, { x = 0, y = 4.5, z = 0.0 }, zero_eye())
 	end
 	self.jump_cooldown = math.max(self.jump_cooldown or 0, HOP_COOLDOWN)
 	update_hud(player, self.speed or 0)
@@ -795,7 +802,7 @@ function bike.on_step(self, dtime, moveresult)
 	end
 	if mode ~= self.anim_mode then
 		if mode == "ride" then
-			local fps = math.max(2.5, math.min(34, math.abs(speed) * RIDE_FPS_PER_MS))
+			local fps = math.max(6, math.min(60, math.abs(speed) * RIDE_FPS_PER_MS))
 			if speed < -0.2 then
 				fps = -fps
 			end
@@ -804,11 +811,11 @@ function bike.on_step(self, dtime, moveresult)
 			self:set_anim(mode)
 		end
 	elseif mode == "ride" then
-		local fps = math.max(2.5, math.min(34, math.abs(speed) * RIDE_FPS_PER_MS))
+		local fps = math.max(6, math.min(60, math.abs(speed) * RIDE_FPS_PER_MS))
 		if speed < -0.2 then
 			fps = -fps
 		end
-		if math.abs(fps - (self.anim_fps or 0)) > 0.9 then
+		if math.abs(fps - (self.anim_fps or 0)) > 1.2 then
 			if obj.set_animation_frame_speed then
 				obj:set_animation_frame_speed(fps)
 				self.anim_fps = fps
