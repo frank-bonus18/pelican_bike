@@ -111,7 +111,8 @@ local function update_hud(player, speed)
 		end
 		hud_by_player[name] = h
 	end
-	local txt = S("Speed: @v km/h", { v = string.format("%d", math.floor(math.abs(speed) * 3.6 + 0.5)) })
+	-- Older clients reject extra arguments to core.translate (S), so fill @v in by hand.
+	local txt = S("Speed: @v km/h"):gsub("@v", function() return string.format("%d", math.floor(math.abs(speed) * 3.6 + 0.5)) end)
 	if h.last ~= txt then
 		h.last = txt
 		player:hud_change(h.speed, "text", txt)
@@ -255,7 +256,9 @@ function bike:pad_formspec()
 	local left_on = pad.steer == 1 and now < pad.steer_until
 	local right_on = pad.steer == -1 and now < pad.steer_until
 	local L = {
-		title = S("Pelican Bicycle  ·  @v km/h  ·  @s", { v = kmh, s = state }),
+		title = S("Pelican Bicycle  ·  @v km/h  ·  @s")
+			:gsub("@v", function() return tostring(kmh) end)
+			:gsub("@s", function() return state end),
 		help = S("Tap = on/off  ·  tap a turn button again to keep turning"),
 		accel = pad.throttle == 1 and S("pedalling...") or S("Pedal ▶"),
 		brake = pad.throttle == -1 and S("■ Braking / reversing") or S("■ Brake / reverse"),
