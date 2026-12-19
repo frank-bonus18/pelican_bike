@@ -9,7 +9,7 @@ local MODNAME = minetest.get_current_modname()
 local MODPATH = minetest.get_modpath(MODNAME)
 local S = minetest.get_translator(MODNAME)
 
-local VERSION = "1.4.1"
+local VERSION = "1.4.2"
 local EXPECTED_B3D_BYTES = 1040676
 local ENTITY = MODNAME .. ":pelican_bike"
 
@@ -291,15 +291,15 @@ minetest.register_chatcommand("pelican_debug", {
 		local sa = d.server_animation
 		local rng = sa and sa.frame_range and (("%.0f..%.0f"):format(sa.frame_range.x, sa.frame_range.y)) or "?"
 		local lines = {
-			("[pelican_bike] debug: mod v%s, engine %s"):format(d.version, ver.string or "?"),
-			("model b3d: %s bytes (expected %d)"):format(tostring(d.b3d_bytes), EXPECTED_B3D_BYTES),
-			("anim: mode=%s fps=%s | server sent: range=%s fps=%s loop=%s"):format(tostring(d.anim_mode), tostring(d.anim_fps), rng, sa and tostring(sa.frame_speed) or "?", sa and tostring(sa.frame_loop) or "?"),
-			("speed=%.1f km/h, yaw=%.2f, driver=%s, pad=%s"):format(math.abs(d.speed or 0) * 3.6, d.yaw or 0, tostring(d.driver), tostring(d.pad_open)),
-			("timers: clock=%.2f ring_until=%.2f queue=%s next_show=%.2f"):format(d.clock or 0, d.ring_until or 0, tostring(d.ring_queue), d.next_show or 0),
+			("【鹈鹕自行车】调试信息：模组 v%s，引擎 %s"):format(d.version, ver.string or "?"),
+			("模型文件：%s 字节（应为 %d 字节；不一致说明模型文件未完整覆盖）"):format(tostring(d.b3d_bytes), EXPECTED_B3D_BYTES),
+			("动画：模式=%s 帧率=%s；服务端已下发：帧范围=%s 帧率=%s 循环=%s"):format(tostring(d.anim_mode), tostring(d.anim_fps), rng, sa and tostring(sa.frame_speed) or "?", sa and tostring(sa.frame_loop) or "?"),
+			("速度=%.1f km/h，朝向=%.2f，驾驶者=%s，触控面板=%s"):format(math.abs(d.speed or 0) * 3.6, d.yaw or 0, tostring(d.driver), tostring(d.pad_open)),
+			("计时器：时钟=%.2f 铃声结束=%.2f 连扇次数=%s 下次展示=%.2f"):format(d.clock or 0, d.ring_until or 0, tostring(d.ring_queue), d.next_show or 0),
 		}
 		if param and param:find("resend", 1, true) then
 			local ok = pelican_bike_api.resend_animation(e)
-			lines[#lines + 1] = ok and "animation re-sent to clients" or "animation resend unavailable"
+			lines[#lines + 1] = ok and "动画已重新下发给客户端（请观察是否开始播放）" or "动画重发不可用"
 		end
 		local text = table.concat(lines, "\n")
 		minetest.chat_send_player(name, text)

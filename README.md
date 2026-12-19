@@ -178,3 +178,5 @@ pelican_bike/
   - `pelican_bike.get_driver_bike(player_name)` → 某玩家正在骑的车或 `nil`
   - `pelican_bike.describe(bike)` → 含动画/速度/计时器等字段的状态表
   - `pelican_bike.resend_animation(bike)` → 重新下发当前动画到客户端
+
+> 设置界面（ESC → 设置 → 内容：模组 → 鹈鹕自行车）的三个选项已直接写成中文（最高时速、尘土粒子、触屏面板自动弹出），无需依赖翻译文件；修改 `settingtypes.txt` 后需要**完全重启游戏**才会重新读取。

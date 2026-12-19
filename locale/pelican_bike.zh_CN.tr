@@ -26,3 +26,5 @@ Show or hide the touch button pad of the Pelican Bicycle you are riding=显示�
 Ride the Pelican Bicycle first, then use /pelican_pad to show or hide its touch buttons.=请先骑上鹈鹕自行车，再用 /pelican_pad 显示或隐藏触控按钮。
 Touch buttons: shown=触控按钮：已显示
 Touch buttons: hidden=触控按钮：已隐藏
+Print the animation/driving state of the Pelican Bicycle you ride (or the nearest one); 'resend' restarts the client animation=打印所骑鹈鹕自行车（或附近最近一辆）的动画/行驶状态；参数 resend 可强制重发客户端动画
+No Pelican Bicycle nearby. Place one or ride it first.=附近没有鹈鹕自行车，请先放置一辆或骑上它。
