@@ -275,11 +275,11 @@ function bike:pad_formspec()
 	local right_on = pad.steer == -1 and now < pad.steer_until
 	local L = {
 		title = T("Pelican Bicycle  ·  @1 km/h  ·  @2", kmh, state),
-		help = S("Tap = on/off  ·  tap a turn button again to keep turning"),
-		accel = pad.throttle == 1 and S("pedalling...") or S("Pedal ▶"),
-		brake = pad.throttle == -1 and S("■ Braking / reversing") or S("■ Brake / reverse"),
-		left = left_on and S("◀ turning...") or S("◀ Turn left"),
-		right = right_on and S("turning... ▶") or S("Turn right ▶"),
+		help = S("Tap toggles on/off  ·  tap a turn button again to keep turning"),
+		accel = pad.throttle == 1 and S("Pedalling…") or S("Pedal ▶"),
+		brake = "■ " .. (pad.throttle == -1 and S("Braking") or S("Brake")),
+		left = "◀ " .. (left_on and S("Turning") or S("Left")),
+		right = (right_on and S("Turning") or S("Right")) .. " ▶",
 		bell = S("Bell + hop"),
 		off = S("Get off"),
 		hide = S("✕ Hide"),
@@ -298,13 +298,13 @@ function bike:pad_formspec()
 		"button[0.35,6.85;2.75,1.85;pb_left;" .. e(L.left) .. "]",
 		"button[3.2,6.85;2.75,1.85;pb_right;" .. e(L.right) .. "]",
 		-- small helpers along the bottom edge, between the clusters
-		"button[6.45,7.55;2.9,1.15;pb_bell;" .. e(L.bell) .. "]",
-		"button[9.45,7.55;2.25,1.15;pb_off;" .. e(L.off) .. "]",
+		"button[5.9,7.55;3.4,1.15;pb_bell;" .. e(L.bell) .. "]",
+		"button[9.45,7.55;2.2,1.15;pb_off;" .. e(L.off) .. "]",
 		-- throttle cluster: bottom-right corner (thumb)
-		"button[12.55,4.9;3.1,1.85;pb_accel;" .. e(L.accel) .. "]",
-		"button[12.55,6.85;3.1,1.85;pb_brake;" .. e(L.brake) .. "]",
+		"button[12.2,4.9;3.45,1.85;pb_accel;" .. e(L.accel) .. "]",
+		"button[12.2,6.85;3.45,1.85;pb_brake;" .. e(L.brake) .. "]",
 		-- hide button tucked in the top-right corner
-		"button[14.1,0.2;1.55,0.85;pb_hide;" .. e(L.hide) .. "]",
+		"button[13.5,0.2;2.15,0.85;pb_hide;" .. e(L.hide) .. "]",
 	})
 end
 
