@@ -13,6 +13,25 @@
 
 local S = minetest.get_translator("pelican_bike")
 
+-- Luanti 5.11+ lets S("template @1", value) fill numbered placeholders after the
+-- client has translated the template.  If the running engine rejects extra
+-- arguments (older clients), fall back to filling them in by hand.
+local TRANSLATE_ARGS = (function()
+	local ok, probe = pcall(S, "@1", "x")
+	return ok and type(probe) == "string" and probe:find("x", 1, true) ~= nil
+		and probe:find("@1", 1, true) == nil
+end)()
+local function T(str, ...)
+	if TRANSLATE_ARGS then
+		return S(str, ...)
+	end
+	local args = { ... }
+	return (S(str):gsub("@(%d)", function(d)
+		local v = args[tonumber(d)]
+		return v ~= nil and tostring(v) or ("@" .. d)
+	end))
+end
+
 -- ------------------------------------------------------------ tunables ----
 
 local IDLE_RANGE = { x = 0, y = 24 }
@@ -42,7 +61,7 @@ local PARTICLES = minetest.settings:get_bool("pelican_bike_particles", true)
 -- buttons, so the pad is drawn as a transparent formspec overlay with big
 -- clickable buttons; its input is merged into the normal driving controls.
 local PAD_FORMNAME = "pelican_bike:pad"
-local TOUCH_PAD = minetest.settings:get_bool("pelican_bike_touch_pad", true)
+local TOUCH_PAD = minetest.settings:get_bool("pelican_bike_touch_pad", false)
 local STEER_TAP = 0.6        -- seconds the bike keeps steering after one tap on a turn button
 local STEER_TAP_MAX = 1.8    -- limit for tapping a turn button again and again
 local pad_bikes = {}         -- driver name -> live luaentity driving a bike
@@ -83,7 +102,7 @@ local function update_hud(player, speed)
 		local touch = has_touch_controls(player)
 		-- On a phone the hint becomes two short lines that match the on-screen
 		-- touch buttons, and the speed readout moves up to make room for them.
-		local base_y = touch and 0.775 or 0.855
+		local base_y = touch and 0.68 or 0.855
 		h.speed = player:hud_add({
 			hud_elem_type = "text", type = "text",
 			position = { x = 0.5, y = base_y }, offset = { x = 0, y = 0 },
@@ -111,8 +130,7 @@ local function update_hud(player, speed)
 		end
 		hud_by_player[name] = h
 	end
-	-- Older clients reject extra arguments to core.translate (S), so fill @v in by hand.
-	local txt = S("Speed: @v km/h"):gsub("@v", function() return string.format("%d", math.floor(math.abs(speed) * 3.6 + 0.5)) end)
+	local txt = T("Speed: @1 km/h", math.floor(math.abs(speed) * 3.6 + 0.5))
 	if h.last ~= txt then
 		h.last = txt
 		player:hud_change(h.speed, "text", txt)
@@ -256,9 +274,7 @@ function bike:pad_formspec()
 	local left_on = pad.steer == 1 and now < pad.steer_until
 	local right_on = pad.steer == -1 and now < pad.steer_until
 	local L = {
-		title = S("Pelican Bicycle  ·  @v km/h  ·  @s")
-			:gsub("@v", function() return tostring(kmh) end)
-			:gsub("@s", function() return state end),
+		title = T("Pelican Bicycle  ·  @1 km/h  ·  @2", kmh, state),
 		help = S("Tap = on/off  ·  tap a turn button again to keep turning"),
 		accel = pad.throttle == 1 and S("pedalling...") or S("Pedal ▶"),
 		brake = pad.throttle == -1 and S("■ Braking / reversing") or S("■ Brake / reverse"),
@@ -269,19 +285,26 @@ function bike:pad_formspec()
 		hide = S("✕ Hide"),
 	}
 	local e = minetest.formspec_escape
+	-- Transparent background: only the buttons are drawn, the 3D view stays
+	-- clear.  Everything hugs the edges/corners so the middle of the screen is
+	-- never covered.
 	return table.concat({
 		"formspec_version[3]",
 		"size[16,9]",
-		"bgcolor[;neither]",
+		"bgcolor[#00000000;false]",
 		"label[8,0.45;" .. e(L.title) .. "]",
-		"label[8,1.05;" .. e(L.help) .. "]",
-		"button[0.4,5.3;3.2,1.65;pb_left;" .. e(L.left) .. "]",
-		"button[3.8,5.3;3.2,1.65;pb_right;" .. e(L.right) .. "]",
-		"button[7.2,5.3;3.6,1.65;pb_bell;" .. e(L.bell) .. "]",
-		"button[0.4,7.15;4.6,1.6;pb_accel;" .. e(L.accel) .. "]",
-		"button[5.2,7.15;5.5,1.6;pb_brake;" .. e(L.brake) .. "]",
-		"button[11.0,5.3;4.6,3.45;pb_off;" .. e(L.off) .. "]",
-		"button[12.6,0.2;3.0,0.8;pb_hide;" .. e(L.hide) .. "]",
+		"label[8,0.95;" .. e(L.help) .. "]",
+		-- steering cluster: bottom-left corner (thumb)
+		"button[0.35,6.85;2.75,1.85;pb_left;" .. e(L.left) .. "]",
+		"button[3.2,6.85;2.75,1.85;pb_right;" .. e(L.right) .. "]",
+		-- small helpers along the bottom edge, between the clusters
+		"button[6.45,7.55;2.9,1.15;pb_bell;" .. e(L.bell) .. "]",
+		"button[9.45,7.55;2.25,1.15;pb_off;" .. e(L.off) .. "]",
+		-- throttle cluster: bottom-right corner (thumb)
+		"button[12.55,4.9;3.1,1.85;pb_accel;" .. e(L.accel) .. "]",
+		"button[12.55,6.85;3.1,1.85;pb_brake;" .. e(L.brake) .. "]",
+		-- hide button tucked in the top-right corner
+		"button[14.1,0.2;1.55,0.85;pb_hide;" .. e(L.hide) .. "]",
 	})
 end
 
@@ -308,11 +331,11 @@ function bike:show_pad(player)
 	if not pad.hidden_flags then
 		local flags = player:hud_get_flags() or {}
 		pad.hidden_flags = {
-			hotbar = flags.hotbar, crosshair = flags.crosshair, wielditem = flags.wielditem,
+			hotbar = flags.hotbar, wielditem = flags.wielditem,
 			healthbar = flags.healthbar, breathbar = flags.breathbar,
 		}
 		player:hud_set_flags({
-			hotbar = false, crosshair = false, wielditem = false,
+			hotbar = false, wielditem = false,
 			healthbar = false, breathbar = false,
 		})
 	end
@@ -424,17 +447,24 @@ function bike:seat(player, role)
 	-- The pelican is the star of the show: hide the player model while seated,
 	-- and place the camera where the pelican's eyes are.
 	player:set_properties({ visual_size = { x = 0, y = 0, z = 0 } })
+	-- Attach offsets are in model units (1 unit = 1 dm = 0.1 node; the model is
+	-- ~17 dm tall).  The player model itself is hidden; only its camera matters.
 	if role == "driver" then
 		self.driver = name
-		player:set_attach(self.object, "", { x = 0, y = 70, z = -6 }, { x = 0, y = 0, z = 0 }, false)
-		player:set_eye_offset({ x = 0, y = -0.06, z = 0.42 }, { x = 0, y = 0.35, z = 0.0 }, zero_eye())
+		-- Camera ends up at eye level just above the pelican's head
+		-- (y = 0.1*attach.y + eye_height 1.625 + eye_offset.y = 1.785 node),
+		-- 0.1 node ahead of the bike origin.  The horizontal eye offset is 0 so
+		-- looking around never swings the camera into the mesh.
+		player:set_attach(self.object, "", { x = 0, y = 0, z = 1 }, { x = 0, y = 0, z = 0 }, false)
+		player:set_eye_offset({ x = 0, y = 0.16, z = 0 }, { x = 0, y = 0.45, z = 0.0 }, zero_eye())
 		self.speed = self.speed or 0
 		self:pad_reset(name)
 		pad_bikes[name] = self
 	else
 		self.passengers[name] = true
-		player:set_attach(self.object, "", { x = 0, y = 68, z = -50 }, { x = 0, y = 0, z = 0 }, false)
-		player:set_eye_offset({ x = 0, y = -0.10, z = -0.42 }, { x = 0, y = 0.35, z = 0.0 }, zero_eye())
+		-- Behind the pelican, just clear of the tail feathers.
+		player:set_attach(self.object, "", { x = 0, y = 0, z = -9 }, { x = 0, y = 0, z = 0 }, false)
+		player:set_eye_offset({ x = 0, y = -0.05, z = 0 }, { x = 0, y = 0.45, z = 0.0 }, zero_eye())
 	end
 	self.jump_cooldown = math.max(self.jump_cooldown or 0, HOP_COOLDOWN)
 	update_hud(player, self.speed or 0)
@@ -653,6 +683,9 @@ function bike.on_step(self, dtime, moveresult)
 			want_jump = pad.want_jump == true
 			pad.want_jump = false
 		end
+		-- Only a fresh press hops: holding the jump button must not chain hops
+		local jump_pressed = want_jump and not self.prev_jump
+		self.prev_jump = want_jump
 		local control = touching and 1.0 or 0.35
 		if in_liquid then
 			control = 0.6
@@ -691,7 +724,7 @@ function bike.on_step(self, dtime, moveresult)
 			obj:set_yaw(yaw)
 		end
 		-- Jump + bell
-		if want_jump and self.jump_cooldown <= 0 and touching and not in_liquid then
+		if jump_pressed and self.jump_cooldown <= 0 and touching and not in_liquid then
 			vel.y = HOP_VELOCITY
 			self.jump_cooldown = HOP_COOLDOWN
 			self:ring_bell()
@@ -701,6 +734,7 @@ function bike.on_step(self, dtime, moveresult)
 			vel.y = math.min(0.8, vel.y + 14 * dtime)
 		end
 	else
+		self.prev_jump = false
 		-- park brake
 		local dec = 3.5 * dtime
 		if math.abs(speed) <= dec then

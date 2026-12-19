@@ -1,3 +1,3 @@
 pelican_bike_max_speed (Pelican Bicycle: maximum speed in m/s) float 6.5 2.0 12.0
 pelican_bike_particles (Pelican Bicycle: dust particles behind the rear wheel at high speed) bool true
-pelican_bike_touch_pad (Pelican Bicycle: open the on-screen touch button pad automatically when riding on a touch device) bool true
+pelican_bike_touch_pad (Pelican Bicycle: open the on-screen touch button pad automatically when mounting on a touch device; while riding /pelican_pad toggles it) bool false

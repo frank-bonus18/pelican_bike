@@ -3,14 +3,14 @@ Pelican Bicycle=鹈鹕自行车
 Place it on the ground, then right-click to ride.=放在地面上，右键即可骑上去。
 W/S pedal, A/D steer, Space rings the bell and hops, Shift gets off.=W/S 蹬车前进/刹车，A/D 转向，空格按铃并蹦一下，Shift 下车。
 [W/S] pedal  [A/D] steer  [Space] bell + hop  [Shift] get off=[W/S] 蹬车/刹车  [A/D] 转向  [空格] 按铃+蹦跳  [Shift] 下车
-Speed: @v km/h=时速：@v km/h
+Speed: @1 km/h=时速：@1 km/h
 Joystick up/down: pedal / brake, left/right: steer=摇杆 上/下：蹬车/刹车  左/右：转向
-Jump button: bell + hop    Sneak button: get off=跳跃键：按铃+蹦跳    潜行键：下车
+Jump button: bell + hop    Sneak button: get off    /pelican_pad: big buttons=跳跃键：按铃+蹦跳    潜行键：下车    /pelican_pad：大按钮面板
 pedalling=踩踏中
 braking=刹车中
 reversing=倒车中
 coasting=滑行中
-Pelican Bicycle  ·  @v km/h  ·  @s=鹈鹕自行车  ·  @v km/h  ·  @s
+Pelican Bicycle  ·  @1 km/h  ·  @2=鹈鹕自行车  ·  @1 km/h  ·  @2
 Tap = on/off  ·  tap a turn button again to keep turning=点一下开 / 再点关  ·  转向键连点可以持续转
 pedalling...=踩踏中…
 Pedal ▶=前进 ▶

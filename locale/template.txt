@@ -3,14 +3,14 @@ Pelican Bicycle=
 Place it on the ground, then right-click to ride.=
 W/S pedal, A/D steer, Space rings the bell and hops, Shift gets off.=
 [W/S] pedal  [A/D] steer  [Space] bell + hop  [Shift] get off=
-Speed: @v km/h=
+Speed: @1 km/h=
 Joystick up/down: pedal / brake, left/right: steer=
-Jump button: bell + hop    Sneak button: get off=
+Jump button: bell + hop    Sneak button: get off    /pelican_pad: big buttons=
 pedalling=pedalling
 braking=braking
 reversing=reversing
 coasting=coasting
-Pelican Bicycle  ·  @v km/h  ·  @s=Pelican Bicycle  ·  @v km/h  ·  @s
+Pelican Bicycle  ·  @1 km/h  ·  @2=Pelican Bicycle  ·  @1 km/h  ·  @2
 Tap = on/off  ·  tap a turn button again to keep turning=Tap = on/off  ·  tap a turn button again to keep turning
 pedalling...=pedalling...
 Pedal ▶=Pedal ▶

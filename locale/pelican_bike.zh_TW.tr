@@ -3,14 +3,14 @@ Pelican Bicycle=鵜鶘自行車
 Place it on the ground, then right-click to ride.=放在地面上，右鍵即可騎上去。
 W/S pedal, A/D steer, Space rings the bell and hops, Shift gets off.=W/S 踩踏板前進/煞車，A/D 轉向，空白鍵按鈴並跳一下，Shift 下車。
 [W/S] pedal  [A/D] steer  [Space] bell + hop  [Shift] get off=[W/S] 踩踏板/煞車  [A/D] 轉向  [空白鍵] 按鈴+跳躍  [Shift] 下車
-Speed: @v km/h=時速：@v km/h
+Speed: @1 km/h=時速：@1 km/h
 Joystick up/down: pedal / brake, left/right: steer=搖桿 上/下：踩踏板/煞車  左/右：轉向
-Jump button: bell + hop    Sneak button: get off=跳躍鍵：按鈴+跳躍    潛行鍵：下車
+Jump button: bell + hop    Sneak button: get off    /pelican_pad: big buttons=跳躍鍵：按鈴+跳躍    潛行鍵：下車    /pelican_pad：大按鈕面板
 pedalling=踩踏中
 braking=煞車中
 reversing=倒車中
 coasting=滑行中
-Pelican Bicycle  ·  @v km/h  ·  @s=鵜鶘自行車  ·  @v km/h  ·  @s
+Pelican Bicycle  ·  @1 km/h  ·  @2=鵜鶘自行車  ·  @1 km/h  ·  @2
 Tap = on/off  ·  tap a turn button again to keep turning=點一下開 / 再點關  ·  轉向鍵連點可以持續轉
 pedalling...=踩踏中…
 Pedal ▶=前進 ▶
